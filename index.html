@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teoria del Valore — Laboratorio Interattivo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink: #1a1916;
+  --ink-2: #4a4845;
+  --ink-3: #8a8880;
+  --paper: #f5f2eb;
+  --paper-2: #ede9e0;
+  --paper-3: #e4dfd4;
+  --rule: rgba(26,25,22,0.12);
+  --rule-2: rgba(26,25,22,0.22);
+  --accent: #2a4a8a;
+  --accent-warm: #8a3a1a;
+  --accent-green: #2a6a3a;
+  --display: 'Cormorant Garamond', Georgia, serif;
+  --mono: 'DM Mono', monospace;
+  --sans: 'DM Sans', system-ui, sans-serif;
+  --radius: 6px;
+  --radius-lg: 12px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e8e4d8;
+    --ink-2: #a8a49a;
+    --ink-3: #686460;
+    --paper: #1a1916;
+    --paper-2: #221f1b;
+    --paper-3: #2a2720;
+    --rule: rgba(232,228,216,0.1);
+    --rule-2: rgba(232,228,216,0.2);
+    --accent: #7a9cd8;
+    --accent-warm: #d47a4a;
+    --accent-green: #5ab870;
+  }
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 300;
+}
+
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule-2);
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+}
+.nav-logo {
+  font-family: var(--display);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+}
+.nav-links { display: flex; gap: 24px; list-style: none; }
+.nav-links a {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--ink); }
+
+.hero {
+  padding: 5rem 2rem 3rem;
+  max-width: 760px;
+  margin: 0 auto;
+  border-bottom: 1px solid var(--rule);
+}
+.hero-kicker {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 1.25rem;
+  display: flex; align-items: center; gap: 8px;
+}
+.hero-kicker::before {
+  content: '';
+  display: inline-block;
+  width: 24px; height: 1px;
+  background: var(--ink-3);
+}
+.hero h1 {
+  font-family: var(--display);
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ink);
+  margin-bottom: 1.25rem;
+  letter-spacing: -0.01em;
+}
+.hero p {
+  font-size: 15px;
+  color: var(--ink-2);
+  max-width: 560px;
+  line-height: 1.7;
+  margin-bottom: 2rem;
+}
+.hero-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.hero-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 3px 10px;
+  border: 1px solid var(--rule-2);
+  border-radius: 20px;
+  color: var(--ink-3);
+}
+
+section { padding: 3.5rem 2rem; }
+.section-inner { max-width: 920px; margin: 0 auto; }
+.section-header { margin-bottom: 2rem; }
+.section-kicker {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.5rem;
+}
+.section-title {
+  font-family: var(--display);
+  font-size: 1.7rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.section-desc {
+  font-size: 13px;
+  color: var(--ink-2);
+  margin-top: 6px;
+  line-height: 1.6;
+}
+
+#analyzer { background: var(--paper-2); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+
+.analyzer-box {
+  background: var(--paper);
+  border: 1px solid var(--rule-2);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+}
+.input-row { display: flex; gap: 10px; margin-bottom: 1rem; }
+.product-input {
+  flex: 1;
+  background: var(--paper);
+  border: 1px solid var(--rule-2);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s;
+}
+.product-input:focus { border-color: var(--accent); }
+.product-input::placeholder { color: var(--ink-3); }
+.analyze-btn {
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  border-radius: var(--radius);
+  padding: 10px 22px;
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s;
+  white-space: nowrap;
+}
+.analyze-btn:hover { opacity: 0.82; }
+.analyze-btn:active { transform: scale(0.97); }
+.analyze-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1.5rem; }
+.chip {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 3px 10px;
+  border: 1px solid var(--rule-2);
+  border-radius: 20px;
+  color: var(--ink-2);
+  background: var(--paper-2);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.chip:hover { background: var(--paper-3); border-color: var(--ink-3); color: var(--ink); }
+
+#result-area { min-height: 60px; }
+.result-loading {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--mono); font-size: 11px; color: var(--ink-3);
+  padding: 1rem 0;
+}
+.spinner {
+  width: 16px; height: 16px;
+  border: 1.5px solid var(--rule-2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.result-card {
+  border-radius: var(--radius);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.4s, transform 0.4s;
+}
+.result-card.visible { opacity: 1; transform: translateY(0); }
+.result-header {
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.result-product {
+  font-family: var(--display);
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.deviation-pill {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 4px 14px;
+  border-radius: 20px;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.dev-low    { background: #d8eddf; color: #1a5a2a; border: 1px solid #7ad890; }
+.dev-medium { background: #faeeda; color: #6a3a0a; border: 1px solid #d4a030; }
+.dev-high   { background: #fde8e2; color: #6a1a0a; border: 1px solid #d47850; }
+.result-body { padding: 0 1.5rem 1.5rem; }
+.result-body p { font-size: 13.5px; color: var(--ink-2); line-height: 1.7; margin-bottom: 1rem; }
+.result-body p:last-child { margin-bottom: 0; }
+.factors-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+  margin: 1rem 0;
+}
+.factor-item {
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+}
+.factor-label { font-family: var(--mono); font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); }
+.factor-value { font-size: 12px; font-weight: 500; color: var(--ink); margin-top: 3px; }
+
+.price-ladder { display: flex; flex-direction: column; gap: 0; }
+.price-level {
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.price-level:hover { background: var(--paper-2); }
+.price-level-tag { font-family: var(--mono); font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px; }
+.price-level-name { font-size: 14px; font-weight: 500; color: var(--ink); margin-bottom: 4px; }
+.price-level-desc { font-size: 12px; color: var(--ink-2); line-height: 1.5; }
+.deviation-connector {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 1.5rem;
+  font-family: var(--mono); font-size: 10px;
+  color: var(--ink-3);
+}
+.deviation-connector::before, .deviation-connector::after {
+  content: ''; flex: 1; height: 1px; background: var(--rule);
+}
+.dev-badge { padding: 2px 10px; border-radius: 20px; white-space: nowrap; }
+
+#teorie { border-top: 1px solid var(--rule); }
+.thinkers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 1px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.thinker-card {
+  background: var(--paper);
+  padding: 1.25rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.thinker-card:hover, .thinker-card.expanded { background: var(--paper-2); }
+.thinker-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.thinker-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.thinker-name { font-family: var(--display); font-size: 1.05rem; font-weight: 600; color: var(--ink); }
+.thinker-pos {
+  font-family: var(--mono); font-size: 9px;
+  padding: 2px 8px; border-radius: 20px;
+  margin-left: auto; white-space: nowrap;
+}
+.thinker-summary { font-size: 12px; color: var(--ink-2); line-height: 1.55; }
+.thinker-detail {
+  display: none;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+  font-size: 12px;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+.thinker-card.expanded .thinker-detail { display: block; }
+.thinker-key-concept {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  margin-top: 8px;
+  display: inline-block;
+}
+
+#empirica { background: var(--paper-2); border-top: 1px solid var(--rule); }
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 2rem;
+}
+.stat-cell { background: var(--paper); padding: 1.25rem; text-align: center; }
+.stat-num { font-family: var(--display); font-size: 2rem; font-weight: 600; color: var(--ink); line-height: 1; margin-bottom: 4px; }
+.stat-label { font-family: var(--mono); font-size: 10px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.07em; }
+.stat-note { font-size: 11px; color: var(--ink-2); margin-top: 6px; line-height: 1.4; }
+.findings-list { list-style: none; }
+.findings-list li {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 13px; color: var(--ink-2); line-height: 1.55;
+}
+.findings-list li:last-child { border-bottom: none; }
+.findings-list li::before { content: '—'; font-family: var(--mono); color: var(--ink-3); flex-shrink: 0; margin-top: 1px; }
+.findings-list strong { color: var(--ink); font-weight: 500; }
+
+.layers-stack { display: flex; flex-direction: column; gap: 6px; }
+.layer-item { border-radius: var(--radius); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.layer-left .layer-name { font-size: 13px; font-weight: 500; }
+.layer-left .layer-note { font-size: 11px; margin-top: 2px; opacity: 0.75; }
+.layer-right { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.07em; white-space: nowrap; }
+
+footer {
+  border-top: 1px solid var(--rule);
+  padding: 2rem;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink-3);
+  text-align: center;
+  line-height: 1.8;
+}
+
+@media (max-width: 640px) {
+  nav { padding: 0 1rem; }
+  .nav-links { gap: 12px; }
+  .nav-links a { font-size: 10px; }
+  section { padding: 2.5rem 1rem; }
+  .hero { padding: 3rem 1rem 2rem; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .input-row { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#top" class="nav-logo">Teoria del Valore</a>
+  <ul class="nav-links">
+    <li><a href="#analyzer">Analizzatore</a></li>
+    <li><a href="#prezzi">Prezzi</a></li>
+    <li><a href="#teorie">Teorie</a></li>
+    <li><a href="#empirica">Evidenze</a></li>
+  </ul>
+</nav>
+
+<header id="top" class="hero">
+  <div class="hero-kicker">Laboratorio critico</div>
+  <h1>Il valore delle merci nel capitalismo contemporaneo</h1>
+  <p>Da Marx ai Grundrisse, dal post-operaismo di Negri alla concorrenza reale di Shaikh: un confronto tra le principali teorie del valore, con evidenze empiriche da 42 paesi (2000–2017).</p>
+  <div class="hero-tags">
+    <span class="hero-tag">Teoria marxiana</span>
+    <span class="hero-tag">Shaikh / Heinrich / Negri</span>
+    <span class="hero-tag">Işıkara &amp; Mokre 2021</span>
+    <span class="hero-tag">Harvey · Postone · Vercellone</span>
+    <span class="hero-tag">Capitalismo cognitivo</span>
+  </div>
+</header>
+
+<section id="analyzer">
+  <div class="section-inner">
+    <div class="section-header">
+      <div class="section-kicker">Strumento interattivo</div>
+      <div class="section-title">Analizza un prodotto</div>
+      <div class="section-desc">Inserisci una tipologia di merce e l'IA analizzerà — sulla base del framework teorico e delle evidenze empiriche di Işıkara &amp; Mokre (2021) — quanto il suo prezzo di mercato probabile devia dal prezzo di produzione, e perché.</div>
+    </div>
+
+    <div class="analyzer-box">
+      <div class="quick-chips">
+        <span class="chip" onclick="setProduct('Smartphone iPhone')">Smartphone iPhone</span>
+        <span class="chip" onclick="setProduct('Grano')">Grano</span>
+        <span class="chip" onclick="setProduct('Farmaco oncologico sotto brevetto')">Farmaco sotto brevetto</span>
+        <span class="chip" onclick="setProduct('Petrolio greggio')">Petrolio greggio</span>
+        <span class="chip" onclick="setProduct('Abbigliamento fast fashion')">Fast fashion</span>
+        <span class="chip" onclick="setProduct('Software SaaS')">Software SaaS</span>
+        <span class="chip" onclick="setProduct('Automobile elettrica')">Auto elettrica</span>
+        <span class="chip" onclick="setProduct('Caffè espresso al bar')">Caffè al bar</span>
+        <span class="chip" onclick="setProduct('Diamante')">Diamante</span>
+        <span class="chip" onclick="setProduct('Energia elettrica')">Energia elettrica</span>
+      </div>
+
+      <div class="input-row">
+        <input
+          type="text"
+          id="product-input"
+          class="product-input"
+          placeholder="es. smartphone, acciaio, farmaco, petrolio, software..."
+          onkeydown="if(event.key==='Enter') analyzeProduct()"
+        />
+        <button class="analyze-btn" onclick="analyzeProduct()" id="analyze-btn">
+          Analizza →
+        </button>
+      </div>
+
+      <div id="result-area"></div>
+    </div>
+  </div>
+</section>
+
+<section id="prezzi">
+  <div class="section-inner">
+    <div class="section-header">
+      <div class="section-kicker">Framework teorico</div>
+      <div class="section-title">I tre livelli del prezzo</div>
+      <div class="section-desc">La tradizione classica da Smith a Marx distingue tre livelli di astrazione. Clicca su ciascun livello per approfondire.</div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start;">
+      <div class="price-ladder">
+        <div class="price-level" onclick="toggleLevel(this)">
+          <div class="price-level-tag" style="color:#185FA5">Livello I — Valore puro</div>
+          <div class="price-level-name">Prezzi Diretti (DP)</div>
+          <div class="price-level-desc">Proporzionali al lavoro totale — diretto e indiretto — incorporato nella merce.</div>
+          <div style="display:none;margin-top:10px;font-size:12px;color:var(--ink-2);line-height:1.6;" class="level-extra">
+            Il tempo di lavoro socialmente necessario comprende non solo il lavoro diretto, ma tutto il lavoro "congelato" nelle macchine e negli input intermedi. La formula è <span style="font-family:var(--mono);font-size:10px;">v = l'(I−A)⁻¹</span> — il vettore dei valori-lavoro si calcola moltiplicando il lavoro diretto per l'inversa di Leontief, che cattura tutta la struttura produttiva.
+          </div>
+        </div>
+
+        <div class="deviation-connector">
+          <span class="dev-badge" style="background:#d8eddf;color:#1a5a2a;border:1px solid #7ad890;">deviazione media ≈ 10% · 42 paesi</span>
+        </div>
+
+        <div class="price-level" onclick="toggleLevel(this)">
+          <div class="price-level-tag" style="color:#2a6a3a">Livello II — Concorrenza reale</div>
+          <div class="price-level-name">Prezzi di Produzione (PP)</div>
+          <div class="price-level-desc">Emergono dall'equalizzazione turbolenta del saggio di profitto attraverso la concorrenza.</div>
+          <div style="display:none;margin-top:10px;font-size:12px;color:var(--ink-2);line-height:1.6;" class="level-extra">
+            È il "problema della trasformazione" di Marx (Libro III). La concorrenza redistribuisce il plusvalore totale tra i settori in proporzione al capitale investito. Shaikh dimostra empiricamente che questa redistribuzione produce deviazioni dai valori-lavoro mediamente intorno al 10%: il 90% della struttura dei prezzi di produzione è spiegata dai valori-lavoro.
+          </div>
+        </div>
+
+        <div class="deviation-connector">
+          <span class="dev-badge" style="background:#faeeda;color:#6a3a0a;border:1px solid #d4a030;">deviazione media ≈ 10–25% · oscillazioni di mercato</span>
+        </div>
+
+        <div class="price-level" onclick="toggleLevel(this)">
+          <div class="price-level-tag" style="color:#8a3a1a">Livello III — Mercato effettivo</div>
+          <div class="price-level-name">Prezzi di Mercato (MP)</div>
+          <div class="price-level-desc">I prezzi reali osservabili ogni giorno. Fluttuano attorno ai prezzi di produzione per effetto di domanda/offerta, rendite di monopolio e valore simbolico.</div>
+          <div style="display:none;margin-top:10px;font-size:12px;color:var(--ink-2);line-height:1.6;" class="level-extra">
+            La relazione quasi-lineare tra DP e MP su 36.000+ osservazioni (Işıkara &amp; Mokre 2021) dimostra che il lavoro incorporato è il principale predittore strutturale del prezzo. I fattori che amplificano le deviazioni: alta intensità di capitale (48% delle deviazioni elevate), settore estrattivo/energetico, rendita di monopolio, valore simbolico-culturale.
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-kicker" style="margin-bottom:1rem;">Strati sovrapposti del valore</div>
+        <div class="layers-stack">
+          <div class="layer-item" style="background:#E6F1FB;border:1px solid #7ab8ee;">
+            <div class="layer-left">
+              <div class="layer-name" style="color:#0C447C;">Lavoro diretto + indiretto</div>
+              <div class="layer-note" style="color:#185FA5;">tempo di lavoro socialmente necessario</div>
+            </div>
+            <div class="layer-right" style="color:#185FA5;">fondamento</div>
+          </div>
+          <div class="layer-item" style="background:#EAF3DE;border:1px solid #8ac86a;">
+            <div class="layer-left">
+              <div class="layer-name" style="color:#27500A;">Saggio medio di profitto</div>
+              <div class="layer-note" style="color:#3B6D11;">equalizzazione via concorrenza reale</div>
+            </div>
+            <div class="layer-right" style="color:#3B6D11;">mediazione</div>
+          </div>
+          <div class="layer-item" style="background:#FAEEDA;border:1px solid #d4a030;">
+            <div class="layer-left">
+              <div class="layer-name" style="color:#633806;">Rendita di monopolio</div>
+              <div class="layer-note" style="color:#854F0B;">brevetti · brand · piattaforme · unicità</div>
+            </div>
+            <div class="layer-right" style="color:#854F0B;">amplificazione</div>
+          </div>
+          <div class="layer-item" style="background:#FBEAF0;border:1px solid #d48090;">
+            <div class="layer-left">
+              <div class="layer-name" style="color:#4B1528;">Velocità di rotazione</div>
+              <div class="layer-note" style="color:#72243E;">terziario · marketing · logistica</div>
+            </div>
+            <div class="layer-right" style="color:#72243E;">circolazione</div>
+          </div>
+          <div class="layer-item" style="background:#EEEDFE;border:1px solid #9490cc;">
+            <div class="layer-left">
+              <div class="layer-name" style="color:#26215C;">Valore simbolico-culturale</div>
+              <div class="layer-note" style="color:#3C3489;">capitale simbolico collettivo (Harvey)</div>
+            </div>
+            <div class="layer-right" style="color:#3C3489;">simbolico</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="teorie">
+  <div class="section-inner">
+    <div class="section-header">
+      <div class="section-kicker">Spettro teorico</div>
+      <div class="section-title">Le scuole a confronto</div>
+      <div class="section-desc">Dal "la legge del valore regge ancora" di Shaikh alla "crisi della misura" del post-operaismo. Clicca su ogni scheda per approfondire.</div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;color:var(--ink-3);margin-bottom:8px;padding:0 0.5rem;">
+      <span>legge del valore regge</span><span>crisi della misura</span>
+    </div>
+    <div style="height:4px;border-radius:2px;background:linear-gradient(to right,#185FA5,#5DCAA5,#534AB7,#993C1D);margin-bottom:1.5rem;"></div>
+
+    <div class="thinkers-grid">
+      <div class="thinker-card" onclick="toggleThinker(this)">
+        <div class="thinker-top">
+          <div class="thinker-dot" style="background:#185FA5;"></div>
+          <div class="thinker-name">Anwar Shaikh</div>
+          <span class="thinker-pos" style="background:#E6F1FB;color:#0C447C;border:1px solid #7ab8ee;">valore regge</span>
+        </div>
+        <div class="thinker-summary">Concorrenza reale turbolenta. I valori-lavoro sono centri di gravitazione empiricamente verificabili su dati input-output di decine di paesi.</div>
+        <div class="thinker-detail">
+          In <em>Capitalism: Competition, Conflict, Crises</em> (2016) Shaikh distingue la concorrenza "reale" — antagonistica, turbolenta — da quella perfetta neoclassica. I capitali "regolatori" (le imprese a minor costo) determinano il prezzo di lungo periodo. I prezzi di produzione sono centri di gravitazione attorno ai quali i prezzi di mercato oscillano. Le deviazioni DP/MP si attestano empiricamente intorno al 10–25%, confermando la legge del valore.
+          <div class="thinker-key-concept" style="background:#E6F1FB;color:#0C447C;">concorrenza reale · capital regulators</div>
+        </div>
+      </div>
+
+      <div class="thinker-card" onclick="toggleThinker(this)">
+        <div class="thinker-top">
+          <div class="thinker-dot" style="background:#3B8BD4;"></div>
+          <div class="thinker-name">Michael Heinrich</div>
+          <span class="thinker-pos" style="background:#E6F1FB;color:#185FA5;border:1px solid #7ab8ee;">neue Lektüre</span>
+        </div>
+        <div class="thinker-summary">Teoria monetaria del valore. Il lavoro astratto non è misurabile prima dello scambio: il valore si costituisce solo nel mercato attraverso la forma-denaro.</div>
+        <div class="thinker-detail">
+          Nella <em>Neue Marx-Lektüre</em>, Heinrich critica sia il marxismo "tradizionale" che le letture fisicaliste. Il lavoro astratto non è un dispendio fisiologico: è una categoria sociale che emerge quando lavori concreti eterogenei vengono equiparati attraverso lo scambio monetario. La teoria del valore non è una teoria dei prezzi diretti: è una teoria della forma sociale del prodotto del lavoro nel capitalismo.
+          <div class="thinker-key-concept" style="background:#E6F1FB;color:#185FA5;">teoria monetaria · forma-valore</div>
+        </div>
+      </div>
+
+      <div class="thinker-card" onclick="toggleThinker(this)">
+        <div class="thinker-top">
+          <div class="thinker-dot" style="background:#5DCAA5;"></div>
+          <div class="thinker-name">Fred Moseley</div>
+          <span class="thinker-pos" style="background:#EAF3DE;color:#27500A;border:1px solid #8ac86a;">macro-monetario</span>
+        </div>
+        <div class="thinker-summary">Approccio macro-monetario. Il valore è determinato nella produzione dal lavoro, ma si esprime sempre in forma monetaria. Dissolve il "problema della trasformazione".</div>
+        <div class="thinker-detail">
+          In <em>Money and Totality</em> (2016), Moseley argomenta che il capitale costante e variabile sono grandezze monetarie già date all'inizio del processo di produzione. Non esiste un "sistema duale" valori/prezzi da trasformare: gli stessi dati monetari vengono analizzati prima a livello aggregato (Vol. I) e poi disaggregati settorialmente (Vol. III). Le uguaglianze aggregate marxiane si conservano.
+          <div class="thinker-key-concept" style="background:#EAF3DE;color:#27500A;">trasformazione risolta · grandezze monetarie</div>
+        </div>
+      </div>
+
+      <div class="thinker-card" onclick="toggleThinker(this)">
+        <div class="thinker-top">
+          <div class="thinker-dot" style="background:#534AB7;"></div>
+          <div class="thinker-name">David Harvey</div>
+          <span class="thinker-pos" style="background:#EEEDFE;color:#3C3489;border:1px solid #9490cc;">anti-valore</span>
+        </div>
+        <div class="thinker-summary">Anti-valore e rendita monopolistica. Il valore si costituisce attraverso l'intero circuito del capitale. Il debito è la forma principale dell'anti-valore nel capitalismo contemporaneo.</div>
+        <div class="thinker-detail">
+          Harvey in <em>Marx, Capital, and the Madness of Economic Reason</em> (2018) introduce il concetto di "anti-valore". Nel saggio <em>The Art of Rent</em> (2002) analizza come unicità culturale e autenticità generino rendite monopolistiche: il "capitale simbolico collettivo" di una città o di un brand viene capitalizzato come rendita. La contraddizione: la commercializzazione distrugge l'unicità che genera la rendita.
+          <div class="thinker-key-concept" style="background:#EEEDFE;color:#3C3489;">rendita monopolistica · capitale simbolico</div>
+        </div>
+      </div>
+
+      <div class="thinker-card" onclick="toggleThinker(this)">
+        <div class="thinker-top">
+          <div class="thinker-dot" style="background:#7F77DD;"></div>
+          <div class="thinker-name">Moishe Postone</div>
+          <span class="thinker-pos" style="background:#EEEDFE;color:#534AB7;border:1px solid #9490cc;">dominio temporale</span>
+        </div>
+        <div class="thinker-summary">Il treadmill effect. Il capitalismo deve accumulare costantemente per restare fermo: ogni guadagno di produttività viene annullato dall'abbassamento dello standard sociale.</div>
+        <div class="thinker-detail">
+          In <em>Time, Labor, and Social Domination</em> (1993), Postone reinterpreta il lavoro astratto come forma di mediazione sociale storica. Il "treadmill": ogni impresa che introduce tecnologia più efficiente ottiene temporaneamente un vantaggio, ma quando la novità si generalizza il valore-lavoro per unità si riduce per tutti. Il valore diventa crescentemente "anacronistico" come forma di regolazione.
+          <div class="thinker-key-concept" style="background:#EEEDFE;color:#534AB7;">treadmill effect · dominio astratto</div>
+        </div>
+      </div>
+
+      <div class="thinker-card" onclick="toggleThinker(this)">
+        <div class="thinker-top">
+          <div class="thinker-dot" style="background:#993C1D;"></div>
+          <div class="thinker-name">Negri / Vercellone</div>
+          <span class="thinker-pos" style="background:#FAECE7;color:#712B13;border:1px solid #d47850;">crisi misura</span>
+        </div>
+        <div class="thinker-summary">General intellect e crisi della legge del valore. Nel capitalismo cognitivo la misura del valore diventa impossibile: il profitto si converte in rendita.</div>
+        <div class="thinker-detail">
+          Negri in <em>Marx oltre Marx</em> (1979) legge il "Frammento sulle macchine" dei Grundrisse come profezia del presente: il sapere sociale (general intellect) è la principale forza produttiva e il tempo di lavoro diretto perde rilevanza come misura. Vercellone elabora la "divenire-rendita del profitto": nel capitalismo cognitivo la distinzione tra rendita e profitto collassa e il capitale estrae valore dal "comune" cognitivo prodotto collettivamente.
+          <div class="thinker-key-concept" style="background:#FAECE7;color:#712B13;">general intellect · lavoro immateriale · rendita cognitiva</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="empirica">
+  <div class="section-inner">
+    <div class="section-header">
+      <div class="section-kicker">Evidenze empiriche · Işıkara &amp; Mokre (2021)</div>
+      <div class="section-title">Price-Value Deviations: 42 Countries, 2000–2017</div>
+      <div class="section-desc">La più ampia verifica empirica della legge del valore mai condotta. 36.000+ vettori di prezzi, tavole WIOD input-output armonizzate.</div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-cell">
+        <div class="stat-num">42</div>
+        <div class="stat-label">paesi</div>
+        <div class="stat-note">2000–2017, tavole WIOD armonizzate</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num">10%</div>
+        <div class="stat-label">dev. PP/DP media</div>
+        <div class="stat-note">i valori-lavoro spiegano ~90% dei prezzi di produzione</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num">10–25%</div>
+        <div class="stat-label">dev. MP/DP media</div>
+        <div class="stat-note">relazione quasi lineare su 36.000+ osservazioni</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num">48%</div>
+        <div class="stat-label">deviazioni alte</div>
+        <div class="stat-note">coincidono con alta intensità di capitale</div>
+      </div>
+    </div>
+
+    <ul class="findings-list">
+      <li><strong>Linearità DP↔MP:</strong> la relazione quasi-lineare confuta la teoria marginalista. La struttura del lavoro incorporato spiega la struttura dei prezzi su 42 paesi diversi per 15 anni.</li>
+      <li><strong>Intensità di capitale:</strong> il 48% delle osservazioni nel quintile più alto di deviazione appartiene anche al quintile più alto di intensità di capitale. I settori capital-intensive mostrano le deviazioni maggiori.</li>
+      <li><strong>Industrie estrattive ed energetiche:</strong> prezzi di mercato sistematicamente superiori ai prezzi diretti e di produzione. L'88,9% delle osservazioni mostra MP &gt; DP — segnale di rendita fondiaria.</li>
+      <li><strong>Quota di importazioni:</strong> alta quota di import amplifica le deviazioni PP/DP, potenziale canale di scambio ineguale internazionale.</li>
+      <li><strong>Le deviazioni non confutano la legge del valore:</strong> sono il meccanismo attraverso cui essa opera. I differenziali di profitto guidano gli investimenti verso i settori con valori-lavoro inferiori.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  Teoria del Valore — Laboratorio Interattivo &nbsp;·&nbsp;
+  Fonti: Harvey (2000, 2018), Işıkara &amp; Mokre (2021), Srnicek &amp; Williams (2015),
+  Negri (1979), Heinrich (1991), Shaikh (2016), Postone (1993), Vercellone (2008), Moseley (2016)
+  &nbsp;·&nbsp; Powered by Claude
+</footer>
+
+<script>
+function setProduct(name) {
+  document.getElementById('product-input').value = name;
+  document.getElementById('analyzer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function toggleLevel(el) {
+  const extra = el.querySelector('.level-extra');
+  if (!extra) return;
+  const isOpen = extra.style.display === 'block';
+  extra.style.display = isOpen ? 'none' : 'block';
+  el.style.background = isOpen ? '' : 'var(--paper-2)';
+}
+
+function toggleThinker(el) {
+  const wasExpanded = el.classList.contains('expanded');
+  document.querySelectorAll('.thinker-card').forEach(c => c.classList.remove('expanded'));
+  if (!wasExpanded) el.classList.add('expanded');
+}
+
+function deviationClass(level) {
+  if (level === 'bassa') return 'dev-low';
+  if (level === 'media') return 'dev-medium';
+  return 'dev-high';
+}
+
+async function analyzeProduct() {
+  const input = document.getElementById('product-input');
+  const btn = document.getElementById('analyze-btn');
+  const resultArea = document.getElementById('result-area');
+  const product = input.value.trim();
+  if (!product) { input.focus(); return; }
+
+  btn.disabled = true;
+  btn.textContent = 'Analisi in corso...';
+  resultArea.innerHTML = `
+    <div class="result-loading">
+      <div class="spinner"></div>
+      <span>Classificazione del prodotto in base ai criteri empirici...</span>
+    </div>`;
+
+  try {
+    // ── Calls our secure serverless proxy, NOT Anthropic directly ──
+    const res = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ product }),
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || `HTTP ${res.status}`);
+    }
+
+    const result = await res.json();
+    renderResult(result);
+
+  } catch (err) {
+    resultArea.innerHTML = `
+      <div style="padding:1rem;border:1px solid var(--rule);border-radius:var(--radius);font-size:13px;color:var(--ink-2);">
+        Errore: ${escapeHTML(err.message || 'problema di connessione, riprova.')}
+      </div>`;
+    console.error(err);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Analizza →';
+  }
+}
+
+function renderResult(r) {
+  const devClass = deviationClass(r.deviazione_livello);
+  const factorsHTML = (r.fattori || []).map(f => `
+    <div class="factor-item">
+      <div class="factor-label">${escapeHTML(f.nome)}</div>
+      <div class="factor-value">${escapeHTML(f.valore)}</div>
+      <div style="font-size:10px;color:var(--ink-3);margin-top:3px;line-height:1.3;">${escapeHTML(f.impatto)}</div>
+    </div>`).join('');
+
+  const headerBg = r.deviazione_livello === 'bassa' ? '#e8f4ec'
+    : r.deviazione_livello === 'media' ? '#fdf0dc' : '#fde8e0';
+
+  const sfidaIA = r.sfida_ia ? `
+    <div style="margin-top:10px;padding:10px 12px;background:var(--paper-2);border-left:3px solid var(--ink-3);border-radius:0 var(--radius) var(--radius) 0;font-size:12px;color:var(--ink-2);line-height:1.5;">
+      <span style="font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-3);display:block;margin-bottom:4px;">Sfida IA</span>
+      ${escapeHTML(r.sfida_ia)}
+    </div>` : '';
+
+  document.getElementById('result-area').innerHTML = `
+    <div class="result-card" id="result-card">
+      <div class="result-header" style="background:${headerBg};border-radius:var(--radius) var(--radius) 0 0;border:1px solid var(--rule);">
+        <div class="result-product">${escapeHTML(r.prodotto)}</div>
+        <span class="deviation-pill ${devClass}">deviazione ${r.deviazione_livello} · ${escapeHTML(r.deviazione_range)}</span>
+      </div>
+      <div class="result-body" style="border:1px solid var(--rule);border-top:none;border-radius:0 0 var(--radius) var(--radius);background:var(--paper);">
+        <p style="margin-top:12px;">${escapeHTML(r.analisi_breve)}</p>
+        <div class="factors-grid">${factorsHTML}</div>
+        <div style="display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-top:8px;">
+          <div style="flex:1;min-width:200px;padding:10px 12px;border:1px solid var(--rule);border-radius:var(--radius);font-size:12px;">
+            <div style="font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-3);margin-bottom:4px;">Scuola principale</div>
+            <div style="font-weight:500;color:var(--ink);">${escapeHTML(r.scuola_principale)}</div>
+            <div style="color:var(--ink-2);margin-top:3px;line-height:1.4;">${escapeHTML(r.ragione_scuola)}</div>
+          </div>
+          <div style="flex:1;min-width:200px;padding:10px 12px;border:1px solid var(--rule);border-radius:var(--radius);font-size:12px;">
+            <div style="font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-3);margin-bottom:4px;">Riferimento teorico</div>
+            <div style="color:var(--ink-2);font-style:italic;line-height:1.5;">"${escapeHTML(r.teoria_riferimento)}"</div>
+          </div>
+        </div>
+        ${sfidaIA}
+      </div>
+    </div>`;
+
+  requestAnimationFrame(() => {
+    const card = document.getElementById('result-card');
+    if (card) requestAnimationFrame(() => card.classList.add('visible'));
+  });
+}
+
+function escapeHTML(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+</script>
+</body>
+</html>
